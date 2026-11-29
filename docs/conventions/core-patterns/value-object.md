@@ -18,7 +18,7 @@ description: Правила создания и использования об�
 - Нет идентификатора. Равенство определяется по значениям всех атрибутов. При необходимости, если VO участвует в сравнениях или бизнес-условиях, добавляйте явный метод `equals(self $other): bool`.
 - Публичные статические методы — только фабрики `create*()` (например, `createFromEmail()`, `createDefault()`, `createEmpty()`).
 - В конструкторе или фабрике данные валидируются и нормализуются. Каждый публичный способ создания обязан обеспечивать все инварианты VO независимо от источника данных.
-- При недопустимых данных выбрасывается исключение по [Исключения](exception.md): для ввода клиента — `ValidationException`, для внутреннего нарушения инварианта — реализация `DomainExceptionInterface`. Прямое `\InvalidArgumentException` запрещено.
+- При недопустимых данных выбрасывается проектное исключение, реализующее `DomainExceptionInterface` (см. [Исключения](exception.md)), с текстом для разработчика. Прямое `\InvalidArgumentException` запрещено.
 - Запрещены побочные эффекты, I/O и traits; допускаются только чистые операции над собственными значениями.
 - Допустимы только простые и детерминированные преобразования и нормализация (например, тримминг, `mb_strtolower` для e-mail).
 - `to*()` — конвертер в другой тип (`toString(): string`, `toArray(): array`, `toInt(): int`). `to*()` не должен возвращать `self`/`static`.
@@ -90,7 +90,7 @@ Common\\Module\\{ModuleName}\\Infrastructure\\...\\ValueObject\\{Name}Vo
 - [Сущности (Entity)](../layers/domain/entity.md) хранят VO в полях; изменения состояния — через методы сущности, создающие новые VO при необходимости.
 - Для персистентности (только для Embeddable VO): составные VO объявляются как `#[Embeddable]` внутри ORM-моделей.
 - Источник данных (строка БД, ответ брокера, конфигурация) инварианты не отменяет: проверки схемы и типов источником доменную проверку не заменяют. Данные, нарушающие инвариант, — явная ошибка на границе: `InfrastructureException` или `ConfigurationException` с исходным исключением в `previous`.
-- Тип исключения — часть контракта фабрики: VO не определяет источник данных во время выполнения.
+- Текст ошибки для пользователя готовит сценарий использования, принявший ввод: VO не знает источник данных.
 
 ### Когда выбирать VO, а не DTO
 
@@ -99,8 +99,6 @@ Common\\Module\\{ModuleName}\\Infrastructure\\...\\ValueObject\\{Name}Vo
 - Иммутабельность сама по себе не делает объект `VO`: ключевой критерий — наличие доменного смысла и правил.
 
 ## Пример
-
-Инвариант один; тип исключения задаёт фабрика:
 
 ```php
 <?php
@@ -111,7 +109,6 @@ namespace ProjectName\Common\Module\MarketData\Domain\ValueObject;
 
 use DateTimeImmutable;
 use ProjectName\Common\Exception\DomainException;
-use ProjectName\Common\Exception\ValidationException;
 
 final readonly class PeriodRangeVo
 {
@@ -120,20 +117,7 @@ final readonly class PeriodRangeVo
         private DateTimeImmutable $to,
     ) {}
 
-    /** Ввод клиента: текст ошибки показывается пользователю. */
-    public static function createFromForm(DateTimeImmutable $from, DateTimeImmutable $to): self
-    {
-        $from = $from->setTime(0, 0);
-        $to = $to->setTime(0, 0);
-        if ($from > $to) {
-            throw new ValidationException('Дата окончания не может быть раньше даты начала.');
-        }
-
-        return new self($from, $to);
-    }
-
-    /** Внутренний инвариант: текст ошибки для разработчика. */
-    public static function createFromConfig(DateTimeImmutable $from, DateTimeImmutable $to): self
+    public static function create(DateTimeImmutable $from, DateTimeImmutable $to): self
     {
         if ($from > $to) {
             throw new DomainException('Period range is inverted: "from" is greater than "to".');
@@ -164,7 +148,7 @@ final readonly class PeriodRangeVo
 - [ ] Класс `final readonly`, без побочных эффектов и сеттеров: изменение значения — только новым экземпляром через `withXxx()`.
 - [ ] Именование с постфиксом `Vo`; корректное расположение в соответствующем слое.
 - [ ] Каждый публичный способ создания обеспечивает все инварианты независимо от источника данных.
-- [ ] Недопустимые данные — `ValidationException` для ввода клиента или реализация `DomainExceptionInterface` для внутреннего нарушения; прямое `\InvalidArgumentException` не используется.
+- [ ] Недопустимые данные — реализация `DomainExceptionInterface`; прямое `\InvalidArgumentException` не используется.
 - [ ] Embeddable VO — не доменный тип; инварианты значений держит владеющая сущность.
 - [ ] Зависимости соответствуют разделу «Зависимости»: примитивы, `DateTimeImmutable`, `Uuid`, `Enum`, другие VO и общие типы того же слоя и модуля.
 - [ ] VO слоя Application не содержат бизнес-логики домена и не выражают доменные инварианты — только форматирование и преобразование данных.
