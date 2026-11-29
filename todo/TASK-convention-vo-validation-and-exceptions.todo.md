@@ -19,8 +19,8 @@ reviewer:
 approver: 
 informed: []
 branch: task/convention-vo-validation-and-exceptions
-pr: 
-status: in_progress
+pr: https://github.com/prikotov/coding-standard/pull/143
+status: review
 ---
 
 # TASK-convention-vo-validation-and-exceptions: Конвенция VO: проверка данных и тип исключения — по источнику данных
