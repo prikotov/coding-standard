@@ -100,49 +100,7 @@ Common\\Module\\{ModuleName}\\Infrastructure\\...\\ValueObject\\{Name}Vo
 
 ## Пример
 
-Ошибка пользователю (ввод клиента):
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace ProjectName\Common\Module\User\Domain\ValueObject;
-
-use ProjectName\Common\Exception\ValidationException;
-
-final readonly class EmailVo
-{
-    public const int MAX_LENGTH = 255;
-
-    private function __construct(
-        private string $value,
-    ) {}
-
-    /** Данные вводит клиент: текст ошибки показывается в форме. */
-    public static function createFromEmail(string $email): self
-    {
-        $email = mb_strtolower(trim($email));
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new ValidationException('Укажите корректный e-mail.');
-        }
-
-        return new self($email);
-    }
-
-    public function getValue(): string
-    {
-        return $this->value;
-    }
-
-    public function equals(self $other): bool
-    {
-        return $this->value === $other->getValue();
-    }
-}
-```
-
-Ошибка разработчику (внутренний инвариант):
+Инвариант один; тип исключения задаёт фабрика:
 
 ```php
 <?php
@@ -153,6 +111,7 @@ namespace ProjectName\Common\Module\MarketData\Domain\ValueObject;
 
 use DateTimeImmutable;
 use ProjectName\Common\Exception\DomainException;
+use ProjectName\Common\Exception\ValidationException;
 
 final readonly class PeriodRangeVo
 {
@@ -161,10 +120,23 @@ final readonly class PeriodRangeVo
         private DateTimeImmutable $to,
     ) {}
 
-    public static function createFromRange(DateTimeImmutable $from, DateTimeImmutable $to): self
+    /** Ввод клиента: текст ошибки показывается пользователю. */
+    public static function createFromForm(DateTimeImmutable $from, DateTimeImmutable $to): self
+    {
+        $from = $from->setTime(0, 0);
+        $to = $to->setTime(0, 0);
+        if ($from > $to) {
+            throw new ValidationException('Дата окончания не может быть раньше даты начала.');
+        }
+
+        return new self($from, $to);
+    }
+
+    /** Внутренний инвариант: текст ошибки для разработчика. */
+    public static function createFromConfig(DateTimeImmutable $from, DateTimeImmutable $to): self
     {
         if ($from > $to) {
-            throw new DomainException('Начало периода не может быть позже окончания.');
+            throw new DomainException('Period range is inverted: "from" is greater than "to".');
         }
 
         return new self($from, $to);
@@ -178,6 +150,11 @@ final readonly class PeriodRangeVo
     public function getTo(): DateTimeImmutable
     {
         return $this->to;
+    }
+
+    public function equals(self $other): bool
+    {
+        return $this->from == $other->getFrom() && $this->to == $other->getTo();
     }
 }
 ```
