@@ -3,7 +3,7 @@ type: docs
 created: 2026-11-29 02:36:38 (1795919798)
 due: 
 started: 2026-11-29 02:36:38 (1795919798)
-completed: 
+completed: 2026-11-29 07:10:17 (1795936217)
 cancelled: 
 value: V2
 complexity: C1
@@ -20,7 +20,7 @@ approver:
 informed: []
 branch: task/convention-vo-validation-and-exceptions
 pr: https://github.com/prikotov/coding-standard/pull/143
-status: review
+status: done
 ---
 
 # TASK-convention-vo-validation-and-exceptions: Конвенция VO: проверка данных и тип исключения — по источнику данных
@@ -28,12 +28,12 @@ status: review
 ## 0. Простое описание (Human Brief)
 
 ### Проблема простыми словами (Problem)
-- Конвенция [value-object.md](../docs/conventions/core-patterns/value-object.md) требует всегда проверять данные при создании и при ошибке бросать `InvalidArgumentException`.
+- Конвенция [value-object.md](../../docs/conventions/core-patterns/value-object.md) требует всегда проверять данные при создании и при ошибке бросать `InvalidArgumentException`.
 - В проекте-потребителе `prikotov/stocks2` код устроен иначе — и не случайно:
   1. **7 VO не проверяют данные** — это снимки уже проверенных строк БД, ответов брокера и конфигурации; добавить проверки означало бы изменить поведение торгового цикла.
   2. **15 VO бросают `InvalidArgumentException` напрямую, 5 VO — проектное `ValidationException`**, сообщения которого показывается пользователю у поля формы (его перехватывают 6 контроллеров и 1 команда консоли).
 - Пока конвенция и код говорят разное, каждый новый VO пишется «наугад» — это наблюдалось в эпике stocks2 `EPIC-refactor-vo-conventions`.
-- Конвенция [Исключения](../docs/conventions/core-patterns/exception.md) уже делит ошибки клиента (`ValidationException`) и внутренние; для пользовательского ввода конвенция VO ей противоречила.
+- Конвенция [Исключения](../../docs/conventions/core-patterns/exception.md) уже делит ошибки клиента (`ValidationException`) и внутренние; для пользовательского ввода конвенция VO ей противоречила.
 
 ### Варианты или путь решения (Solution Sketch)
 - Уточнить `value-object.md`; код потребителя не менять в этой задаче. Первоначальный вариант («тип исключения по источнику данных» и «снимок без проверки») **отозван** после проверки владельцем и двумя архитекторами (см. Комментарии). Итоговый вариант:
@@ -55,7 +55,7 @@ status: review
 
 ## 2. Контекст и Границы (Context and Scope)
 - **Где делаем:** `docs/conventions/core-patterns/value-object.md`.
-- **На что опираемся:** [Исключения](../docs/conventions/core-patterns/exception.md) (категории, `ValidationException`, перехват по интерфейсу); пример `ValidationException` в [спецификации](../docs/conventions/layers/domain/specification.md).
+- **На что опираемся:** [Исключения](../../docs/conventions/core-patterns/exception.md) (категории, `ValidationException`, перехват по интерфейсу); пример `ValidationException` в [спецификации](../../docs/conventions/layers/domain/specification.md).
 - **Out of scope:** снифф, проверяющий пометку «Снимок:» (кандидат в отдельную задачу); правки кода в проектах-потребителях.
 
 ## 3. Требования, MoSCoW (Requirements)
@@ -88,7 +88,7 @@ composer check
 
 ## 8. Источники (Sources)
 - `prikotov/stocks2`: задача `TASK-docs-vo-validation-exceptions-decision` (замеры расхождений, решение владельца).
-- [Исключения](../docs/conventions/core-patterns/exception.md).
+- [Исключения](../../docs/conventions/core-patterns/exception.md).
 
 ## 9. Комментарии (Comments)
 - Решение владельца stocks2 (2026-11-29): «поправь конвенции, сделай PR, я проверю» — конвенцию уточнить, код не менять.
