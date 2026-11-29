@@ -17,7 +17,8 @@ description: Правила создания и использования об�
 - Константы (`const`) допускаются — `public` для доменных ограничений (лимиты, точность), `private` для внутренних деталей реализации.
 - Нет идентификатора. Равенство определяется по значениям всех атрибутов. При необходимости, если VO участвует в сравнениях или бизнес-условиях, добавляйте явный метод `equals(self $other): bool`.
 - Публичные статические методы — только фабрики `create*()` (например, `createFromEmail()`, `createDefault()`, `createEmpty()`).
-- Валидируйте и нормализуйте входные данные в конструкторе или фабричном методе. При нарушении инвариантов или некорректных входных данных выбрасывайте `InvalidArgumentException`.
+- В конструкторе или фабрике данные валидируются и нормализуются. Каждый публичный способ создания обязан обеспечивать все инварианты VO независимо от источника данных.
+- Если данные недопустимы, VO выбрасывает проектное исключение, которое реализует `DomainExceptionInterface`. В `{ProjectName}\Common\Exception` это `DomainException` (см. [Исключения](exception.md)); новое исключение создавайте, только когда готовые не подходят. Текст этого исключения предназначен для разработчика. Прямое `\InvalidArgumentException` использовать запрещено.
 - Запрещены побочные эффекты, I/O и traits; допускаются только чистые операции над собственными значениями.
 - Допустимы только простые и детерминированные преобразования и нормализация (например, тримминг, `mb_strtolower` для e-mail).
 - `to*()` — конвертер в другой тип (`toString(): string`, `toArray(): array`, `toInt(): int`). `to*()` не должен возвращать `self`/`static`.
@@ -33,7 +34,7 @@ description: Правила создания и использования об�
 
 - Разрешены примитивы, `DateTimeImmutable`, `Uuid`, `Enum` и другие VO того же слоя.
 - Разрешены общие (модуль-независимые) `Enum` и VO из `{ProjectName}\Common\Enum`, `{ProjectName}\Common\Component\…` и `{ProjectName}\Common\ValueObject`.
-- Запрещена зависимость от Embeddable VO (`Domain\Entity\ValueObject\…`) — они являются частью сущности, см. [Entity](../layers/domain/entity.md#общие-правила).
+- Запрещено зависеть от Embeddable VO (`Domain\Entity\ValueObject\…`). Embeddable VO является частью ORM-модели, а не доменным типом, поэтому правила валидации из этого документа на него не распространяются (см. [Entity](../layers/domain/entity.md#общие-правила)).
 - Запрещены Infrastructure, ORM/DB, внешние SDK, контейнер DI и любое глобальное состояние.
 - Запрещены зависимости от других модулей и других слоёв.
 
@@ -88,6 +89,8 @@ Common\\Module\\{ModuleName}\\Infrastructure\\...\\ValueObject\\{Name}Vo
 - Соблюдаем изоляцию слоёв: Value Object используются только в пределах своего слоя.
 - [Сущности (Entity)](../layers/domain/entity.md) хранят VO в полях; изменения состояния — через методы сущности, создающие новые VO при необходимости.
 - Для персистентности (только для Embeddable VO): составные VO объявляются как `#[Embeddable]` внутри ORM-моделей.
+- Источник данных (строка БД, ответ брокера, конфигурация) не отменяет инварианты VO. Проверки схемы и типов, которые выполняет источник, не заменяют доменную проверку. Если исторические или внешние данные нарушают инвариант, адаптер на границе выбрасывает `InfrastructureException` или `ConfigurationException` и передаёт исходное исключение в `previous`.
+- Текст ошибки для пользователя готовит сценарий использования, который принял ввод от клиента. VO не знает, откуда пришли данные, и не пишет тексты для пользователя.
 
 ### Когда выбирать VO, а не DTO
 
@@ -102,36 +105,40 @@ Common\\Module\\{ModuleName}\\Infrastructure\\...\\ValueObject\\{Name}Vo
 
 declare(strict_types=1);
 
-namespace ProjectName\Common\Module\User\Domain\ValueObject;
+namespace ProjectName\Common\Module\MarketData\Domain\ValueObject;
 
-use InvalidArgumentException;
+use DateTimeImmutable;
+use ProjectName\Common\Exception\DomainException;
 
-final readonly class EmailVo
+final readonly class PeriodRangeVo
 {
-    public const int MAX_LENGTH = 255;
-
     private function __construct(
-        private string $value,
+        private DateTimeImmutable $from,
+        private DateTimeImmutable $to,
     ) {}
 
-    public static function createFromEmail(string $email): self
+    public static function create(DateTimeImmutable $from, DateTimeImmutable $to): self
     {
-        $email = mb_strtolower(trim($email));
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException('Invalid email format.');
+        if ($from > $to) {
+            throw new DomainException('Period range is inverted: "from" is greater than "to".');
         }
 
-        return new self($email);
+        return new self($from, $to);
     }
 
-    public function getValue(): string
+    public function getFrom(): DateTimeImmutable
     {
-        return $this->value;
+        return $this->from;
+    }
+
+    public function getTo(): DateTimeImmutable
+    {
+        return $this->to;
     }
 
     public function equals(self $other): bool
     {
-        return $this->value === $other->getValue();
+        return $this->from == $other->getFrom() && $this->to == $other->getTo();
     }
 }
 ```
@@ -140,7 +147,8 @@ final readonly class EmailVo
 
 - [ ] Класс `final readonly`, без побочных эффектов и сеттеров: изменение значения — только новым экземпляром через `withXxx()`.
 - [ ] Именование с постфиксом `Vo`; корректное расположение в соответствующем слое.
-- [ ] Валидация и нормализация данных выполняются при создании; при ошибке — `InvalidArgumentException`.
+- [ ] Каждый публичный способ создания обеспечивает все инварианты независимо от источника данных.
+- [ ] При недопустимых данных VO выбрасывает готовое проектное исключение, которое реализует `DomainExceptionInterface`. Прямое `\InvalidArgumentException` не используется.
 - [ ] Зависимости соответствуют разделу «Зависимости»: примитивы, `DateTimeImmutable`, `Uuid`, `Enum`, другие VO и общие типы того же слоя и модуля.
 - [ ] VO слоя Application не содержат бизнес-логики домена и не выражают доменные инварианты — только форматирование и преобразование данных.
 - [ ] Если тип возвращается/передаётся в Domain как часть бизнес-решения и требует инвариантов, выбран VO, а не DTO.
