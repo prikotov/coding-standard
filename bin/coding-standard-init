@@ -9,6 +9,7 @@ declare(strict_types=1);
  * Usage:
  *   php vendor/bin/coding-standard-init [target-dir] [--docs-path=<path>] [--deptrac-path=<path>] [--force]
  *                                            [--project-name=<Name>] [--exceptions-path=<path>] [--no-exceptions]
+ *                                            [--no-config]
  *
  *   target-dir        — project root (default: current working directory).
  *   --docs-path       — relative path where docs will be copied (default: docs/conventions).
@@ -17,6 +18,8 @@ declare(strict_types=1);
  *   --project-name    — project name used as namespace prefix for exceptions (e.g. Task).
  *   --exceptions-path — relative path where exceptions will be copied (default: src/Common/Exception).
  *   --no-exceptions   — skip exceptions copying entirely.
+ *   --no-config       — never write .coding-standard.php (even with --force):
+ *                       update docs, keep the project's own configuration.
  *   --force           — overwrite existing files with fresh copies from the package.
  */
 
@@ -25,6 +28,7 @@ declare(strict_types=1);
 $force          = false;
 $noDeptrac      = false;
 $noExceptions   = false;
+$noConfig       = false;
 $targetArg      = null;
 $docsPath       = null;
 $deptracPath    = null;
@@ -41,6 +45,8 @@ foreach ($argv as $i => $arg) {
         $noDeptrac = true;
     } elseif ($arg === '--no-exceptions') {
         $noExceptions = true;
+    } elseif ($arg === '--no-config') {
+        $noConfig = true;
     } elseif (str_starts_with($arg, '--docs-path=')) {
         $docsPath = substr($arg, strlen('--docs-path='));
     } elseif (str_starts_with($arg, '--deptrac-path=')) {
@@ -215,7 +221,10 @@ return [
 
 PHP;
 
-if (file_exists($configTarget)) {
+if ($noConfig) {
+    echo "  Skip     .coding-standard.php (--no-config)" . PHP_EOL;
+    $skipped++;
+} elseif (file_exists($configTarget)) {
     if ($force) {
         file_put_contents($configTarget, $configContent);
         echo "  Updated  .coding-standard.php" . PHP_EOL;
