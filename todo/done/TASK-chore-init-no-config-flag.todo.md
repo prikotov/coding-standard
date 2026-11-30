@@ -3,7 +3,7 @@ type: chore
 created: 2026-11-30 04:51:39 (1796014299)
 due: 
 started: 
-completed: 
+completed: 2026-11-30 11:21:43 (1796037703)
 cancelled: 
 value: V2
 complexity: C1
@@ -19,8 +19,8 @@ reviewer:
 approver: 
 informed: []
 branch: feat/init-no-config
-pr: 
-status: in_progress
+pr: https://github.com/prikotov/coding-standard/pull/146
+status: done
 ---
 
 # TASK-chore-init-no-config-flag: Флаг --no-config для coding-standard-init
