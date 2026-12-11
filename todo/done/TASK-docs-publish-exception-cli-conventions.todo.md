@@ -3,7 +3,7 @@ type: docs
 created: 2026-12-11 03:37:26 (1796960246)
 due: 
 started: 2026-12-11 03:38:23 (1796960303)
-completed: 
+completed: 2026-12-11 03:48:49 (1796960929)
 cancelled: 
 value: V2
 complexity: C2
@@ -19,8 +19,8 @@ reviewer:
 approver: 
 informed: []
 branch: task/publish-exception-cli-conventions
-pr: 
-status: in_progress
+pr: https://github.com/prikotov/coding-standard/pull/148
+status: done
 ---
 
 # TASK-docs-publish-exception-cli-conventions: Перенести правила исключений границы CLI из task-orchestrator
