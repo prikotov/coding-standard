@@ -19,8 +19,18 @@ description: Правила создания консольных команд �
 - Публичные методы не добавляем (кроме наследуемых от `Command`); основная логика — в `configure()` и `execute()`.
 - Внедряем **только** публичные интерфейсы Application-слоя (`CommandBusComponentInterface`,
   `QueryBusComponentInterface`) и сервисы Presentation (например, `LockFactory`, форматтеры вывода).
-- Валидацию формы входа (аргументы/опции) выполняем **до** вызова Application (приведение типов, UUID, диапазоны,
-  required).
+- Валидацию внешнего ввода (аргументы/опции, включая содержимое файлов, на которые они ссылаются) выполняем **до**
+  вызова Application (приведение типов, UUID, диапазоны, required).
+- При ошибке внешнего ввода команды — аргумента/опции либо разрешения, чтения или содержимого файла, переданного
+  опцией/аргументом, — разрешено бросать непосредственно `\InvalidArgumentException` в Presentation-команде или её
+  Presentation-сервисе разбора входа. Такой сервис относится к Presentation-слою и вызывается командой исключительно
+  для разрешения, чтения, разбора и валидации её внешнего ввода до вызова Application; он не выполняет сценарий
+  использования и не содержит бизнес-логику. Перехват — только в команде: её Presentation-сервис разбора входа
+  исключение не перехватывает и результат команды не формирует. Команда перехватывает его только вокруг блока
+  разбора/валидации внешнего ввода, показывает сообщение через `SymfonyStyle` и возвращает код ошибки команды —
+  `Command::FAILURE` либо специализированный код, определённый командой (enum кодов завершения). Вызов Application в
+  этот `catch` не включаем. Для внутренних инвариантов и ошибок Domain/Application/Infrastructure это исключение не
+  используем: действует [общее правило проектных исключений](../../core-patterns/exception.md).
 - Команда должна быть «cron-friendly»: детерминированный вывод, корректные коды завершения, отсутствие лишнего шума.
 - Параллельные запуски блокируем через `LockFactory` (или аналог), чтобы избежать гонок.
 
@@ -41,7 +51,8 @@ apps/<app>/src/Module/<ModuleName>/Command/<SubjectName>/<ActionName>Command.php
 2. **Проверяем конкурентность:** берём `Lock` (если требуется), корректно освобождаем в `finally`.
 3. **Вызываем Application:** через QueryBus/CommandBus.
 4. **Формируем вывод:** через `SymfonyStyle` (`$io`) — чёткий текст/таблица/прогресс; ошибки показываем через `$io->error()`.
-5. **Код завершения:** `Command::SUCCESS` при успехе, `Command::FAILURE` при фатальной ошибке; предупреждения не должны ронять команду.
+5. **Код завершения:** `Command::SUCCESS` при успехе; при ошибке — `Command::FAILURE` либо специализированный код,
+   определённый командой (enum кодов завершения); предупреждения не должны ронять команду.
 6. **Продвинутые режимы (по необходимости):** `--dry-run`, `--limit`, `--verbose`, страничная обработка/батчи, прогресс-бар.
 
 ## Пример
@@ -57,9 +68,9 @@ use ProjectName\Common\Application\Component\CommandBus\CommandBusComponentInter
 use ProjectName\Common\Application\Component\QueryBus\QueryBusComponentInterface;
 use ProjectName\Common\Application\Dto\PaginationDto;
 use ProjectName\Common\Exception\NotFoundExceptionInterface;
+use ProjectName\Common\Exception\ValidationExceptionInterface;
 use ProjectName\Common\Module\Source\Application\UseCase\Command\Source\Download\DownloadCommand as ApplicationDownloadCommand;
 use ProjectName\Common\Module\Source\Application\UseCase\Query\Source\GetForDownload\GetForDownloadQuery;
-use Exception;
 use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -116,10 +127,17 @@ final class DownloadCommand extends Command
         }
 
         try {
-            $projectUuid = $this->parseUuid($input->getOption(self::OPT_PROJECT_UUID));
-            $sourceUuid  = $this->parseUuid($input->getOption(self::OPT_SOURCE_UUID));
-            $limit       = $this->parsePositiveInt($input->getOption(self::OPT_LIMIT));
-            $dryRun      = (bool)$input->getOption(self::OPT_DRY_RUN);
+            try {
+                $projectUuid = $this->parseUuid($input->getOption(self::OPT_PROJECT_UUID));
+                $sourceUuid  = $this->parseUuid($input->getOption(self::OPT_SOURCE_UUID));
+                $limit       = $this->parsePositiveInt($input->getOption(self::OPT_LIMIT));
+            } catch (\InvalidArgumentException $exception) {
+                $io->error($exception->getMessage());
+
+                return Command::FAILURE; // Либо специализированный код ошибки команды.
+            }
+
+            $dryRun = (bool)$input->getOption(self::OPT_DRY_RUN);
 
             $result = $this->queryBus->query(new GetForDownloadQuery(
                 sourceUuid: $sourceUuid,
@@ -140,8 +158,8 @@ final class DownloadCommand extends Command
 
                 try {
                     $this->commandBus->execute(new ApplicationDownloadCommand($item->uuid));
-                } catch (Exception $e) {
-                    $io->error($e->getMessage());
+                } catch (ValidationExceptionInterface $exception) {
+                    $io->error($exception->getMessage());
                 }
             }
 
@@ -218,8 +236,8 @@ foreach ($result->items as $item) {
     try {
         $this->commandBus->execute(new ProcessCommand($item->uuid));
         $io->text(sprintf('✓ %s', $item->uuid->toString()));
-    } catch (Exception $e) {
-        $io->error(sprintf('✗ %s: %s', $item->uuid->toString(), $e->getMessage()));
+    } catch (ValidationExceptionInterface $exception) {
+        $io->error(sprintf('✗ %s: %s', $item->uuid->toString(), $exception->getMessage()));
         // Продолжаем обработку следующего элемента
     }
 }
@@ -246,10 +264,11 @@ foreach ($result->items as $item) {
 - [ ] Файл расположен в каталоге Presentation и объявлен `final`, используется `#[AsCommand]`.
 - [ ] Нет публичных методов, кроме API `Command`; бизнес-логика отсутствует.
 - [ ] Внедрены только зависимости Presentation/Application; нет прямых репозиториев/ORM/Infrastructure.
-- [ ] Валидация аргументов/опций выполнена до вызова UseCase (UUID/диапазоны/required).
+- [ ] Валидация внешнего ввода команды (аргументов/опций и содержимого файлов, на которые они ссылаются) выполнена до вызова UseCase.
+- [ ] `\InvalidArgumentException` перехватывается только командой вокруг разбора внешнего ввода и преобразуется в сообщение и код ошибки команды (`Command::FAILURE` либо специализированный код из enum кодов завершения).
 - [ ] Конкурентный запуск защищён `LockFactory` (если применимо).
 - [ ] Вывод через `SymfonyStyle`, понятные сообщения; предусмотрен `--dry-run` (если уместно).
-- [ ] Возвращаются корректные коды завершения (`SUCCESS`/`FAILURE`).
+- [ ] Возвращаются корректные коды завершения (`SUCCESS`, `FAILURE` либо специализированные коды команды).
 - [ ] Обработка ошибок локальная (try/catch), фатальные ошибки не скрываются.
 - [ ] Команда подходит для cron: детерминированный вывод, без лишнего шума.
 - [ ] Для длительных операций применяются батч-обработка и паузы.
