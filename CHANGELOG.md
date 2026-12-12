@@ -2,6 +2,12 @@
 
 История релизов до v0.35.0 — в [GitHub Releases](https://github.com/prikotov/coding-standard/releases).
 
+## v0.36.1 — 2026-12-12
+
+[Сравнение v0.36.0...v0.36.1](https://github.com/prikotov/coding-standard/compare/v0.36.0...v0.36.1)
+
+Конвенции «Исключение» и «Console Command»: согласовано правило исключений на границе CLI — непосредственный `\InvalidArgumentException` разрешён при валидации внешнего ввода команды (аргументы, опции и указанные ими файлы) до вызова Application. Перехват — только командой, код возврата `Command::FAILURE` либо значение из enum кодов завершения. Изменена только документация, sniff-проверки не затронуты.
+
 ## v0.36.0 — 2026-11-30
 
 [Сравнение v0.35.1...v0.36.0](https://github.com/prikotov/coding-standard/compare/v0.35.1...v0.36.0)
