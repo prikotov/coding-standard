@@ -1,0 +1,107 @@
+---
+type: docs
+created: 2026-12-13 11:46:35 (1797162395)
+due: 
+started: 
+completed: 
+cancelled: 
+value: V1
+complexity: C1
+priority: P3
+cost_plan: 
+cost_fact: 
+depends_on: 
+epic: 
+author: Архитектор Гэндальф (pi@k3.1-pro~high)
+assignee: 
+consultants: []
+reviewer: 
+approver: 
+informed: []
+branch: 
+pr: 
+status: backlog
+---
+
+# TASK-docs-conventions-minor-alignment: Мелкое выравнивание конвенций: StatusBadge, полный пример репозитория, шаблон исключений
+
+## 0. Простое описание (Human Brief)
+
+### Проблема простыми словами (Problem)
+- В смежных конвенциях живут два разных варианта одного компонента `StatusBadge`: `enum.md` даёт `new => Badge::PRIMARY` через локальную переменную `$type`, а `twig-component.md` — `new => Badge::WARNING` с прямым присваиванием. Один и тот же статус получает разные цвета в зависимости от того, какой файл открыл разработчик.
+- Полный пример `docs/conventions/layers/infrastructure/examples/InMemoryServiceStatusRepository.php` написан в стиле `App\` вместо `ProjectName\` и расходится со сниппетом в `repository.md` (конструктор, docblock, импорты): полный пример и его краткий образец показывают разный код.
+- Шаблон расположения исключений в `exception.md` (`{ProjectName}\Common\Exception\{Category}\{ExceptionName}Exception`) не описывает плоские общие классы и интерфейсы категорий (`Common\Exception\DomainException` и т.п.), которые фактически используют все примеры, `value-object.md` и `console-command.md`.
+
+### Варианты или путь решения (Solution Sketch)
+- Канонический вариант `StatusBadge` — `twig-component.md` (профильная конвенция); выровнять пример `enum.md` под него.
+- Привести полный пример репозитория к стилю конвенций (`ProjectName\`) и синхронизировать со сниппетом.
+- Уточнить в `exception.md`, что общие классы и интерфейсы категорий лежат непосредственно в `Common\Exception`, а шаблон `{Category}\…` — для именованных исключений; туда же перенести формулировку «новое исключение создавайте, только когда готовые не подходят».
+
+### Ожидаемый результат (Expected Result)
+- Смежные конвенции показывают один и тот же канонический вариант компонента; полный пример и сниппет репозитория согласованы; правило расположения исключений описывает оба случая — общие категории и именованные исключения. Разработчику не нужно выбирать между противоречивыми образцами.
+
+## 1. Концепция и Цель (Concept and Goal)
+
+### История (User Story)
+> Как разработчик, я хочу видеть во всех конвенциях одинаковые образцы для одной и той же сущности, чтобы не выяснять, какой из двух вариантов канонический.
+
+### Цель по SMART (Goal)
+- Выровнять пример `StatusBadge` в `docs/conventions/core-patterns/enum.md` под канонический вариант `docs/conventions/layers/presentation/twig-component.md`; привести `docs/conventions/layers/infrastructure/examples/InMemoryServiceStatusRepository.php` к стилю `ProjectName\` и синхронизировать со сниппетом `repository.md`; уточнить раздел «Расположение» `docs/conventions/core-patterns/exception.md` про плоские классы категорий и перенести туда формулировку «новое исключение — только когда готовые не подходят».
+
+## 2. Контекст и Границы (Context and Scope)
+- **Где делаем:** `docs/conventions/core-patterns/enum.md` (пример `StatusBadge`), `docs/conventions/layers/presentation/twig-component.md` (канонический вариант — источник истины, не меняем), `docs/conventions/layers/infrastructure/examples/InMemoryServiceStatusRepository.php`, `docs/conventions/core-patterns/exception.md` (раздел «Расположение»).
+- **Текущее поведение:** два разных варианта `StatusBadge` в смежных конвенциях; полный пример репозитория в стиле `App\` и в расхождении со сниппетом; шаблон исключений не описывает плоские классы категорий.
+- **Границы (Out of Scope):** категории исключений в согласованных примерах (утверждены); контракт `getById` — отдельная задача `TASK-docs-repository-getbyid-contract`; бросок предусловия в полном примере (выровнен отдельно); поведение кода приложения.
+
+## 3. Требования, MoSCoW (Requirements)
+### 🔴 Обязательно (Must Have)
+- [ ] Пример `StatusBadge` в `enum.md` выровнен под канонический вариант `twig-component.md`.
+- [ ] Полный пример `InMemoryServiceStatusRepository.php` приведён к стилю `ProjectName\` и синхронизирован со сниппетом.
+- [ ] `exception.md` уточняет, что общие классы и интерфейсы категорий лежат непосредственно в `Common\Exception`, шаблон `{Category}\…` — для именованных исключений; формулировка «новое исключение создавайте, только когда готовые не подходят» перенесена туда же.
+### ⚫ Won't Have (Не будем делать)
+- Не менять канонический вариант в `twig-component.md` — он является источником истины (профильная конвенция).
+- Не менять категории исключений и тексты сообщений в примерах.
+
+## 4. План реализации (Implementation Plan)
+1. [ ] Выровнять пример `enum.md` под канонический вариант `StatusBadge` из `twig-component.md` (`new => Badge::WARNING`, прямое присваивание).
+2. [ ] Привести полный пример `examples/InMemoryServiceStatusRepository.php` к стилю конвенций (`ProjectName\`) и синхронизировать со сниппетом (конструктор, docblock, импорты).
+3. [ ] Уточнить раздел «Расположение» `exception.md`: плоские общие классы/интерфейсы категорий — непосредственно в `Common\Exception`; шаблон `{Category}\{ExceptionName}Exception` — для именованных исключений; перенести формулировку «новое исключение создавайте, только когда готовые не подходят».
+4. [ ] Скопировать изменённые файлы в зеркало `/home/dp/MyProjects/task-orchestrator/docs/conventions/` и проверить побайтную идентичность.
+
+При исполнении допустима декомпозиция на подзадачи.
+
+## 5. Критерии приёмки (Definition of Done)
+- [ ] Примеры `StatusBadge` в `enum.md` и `twig-component.md` идентичны по цветам и способу присваивания.
+- [ ] Полный пример репозитория в стиле `ProjectName\` и согласован со сниппетом.
+- [ ] `exception.md` описывает плоские классы категорий и содержит перенесённую формулировку про новые исключения.
+- [ ] `composer check` зелёный; зеркала синхронизированы побайтно (`diff -rq` по `docs/conventions/`).
+
+## 6. Самопроверка (Verification)
+```bash
+grep -n "Badge::" docs/conventions/core-patterns/enum.md docs/conventions/layers/presentation/twig-component.md
+grep -n "^use App\\\\" docs/conventions/layers/infrastructure/examples/InMemoryServiceStatusRepository.php   # пусто
+composer check
+diff -rq docs/conventions /home/dp/MyProjects/task-orchestrator/docs/conventions
+```
+
+## 7. Риски и зависимости (Risks and Dependencies)
+- Переупорядочивание примеров не должно смещать акцент задачи по категориям исключений — категории утверждены и не меняются.
+- Задача в бэклоге: до её выполнения расхождения сохраняются; они некритичны (иллюстративные примеры), но противоречат правилу «один образец — одна конвенция».
+- Изменение затрагивает зеркальную копию конвенций в `prikotov/task-orchestrator` (`docs/conventions/`); требуется побайтная синхронизация.
+
+## 8. Источники (Sources)
+- Отчёт архитектора `docs/agents/reports/system-architect/2026-12-13_18-38_task-docs-align-exception-examples-decisions.md` (репозиторий `prikotov/task-orchestrator`), находки Q8c, Q8d, Q8e и решение Q7.
+- [Конвенция «Enum»](../../docs/conventions/core-patterns/enum.md)
+- [Конвенция «Twig Component»](../../docs/conventions/layers/presentation/twig-component.md)
+- [Конвенция «Исключения»](../../docs/conventions/core-patterns/exception.md)
+- [Конвенция «Репозиторий (Infrastructure)»](../../docs/conventions/layers/infrastructure/repository.md)
+
+## 9. Комментарии (Comments)
+- Задача техдолга (backlog) по решению архитектора: состав пунктов и канонические варианты определены в отчёте архитектора, исполнение — механическое; при исполнении допустима декомпозиция.
+- Исходная задача согласования примеров — `TASK-docs-align-exception-examples` (репозиторий `prikotov/task-orchestrator`, каталог `todo/`). Пункт про шаблон исключений связан с решением: именованные исключения в учебных примерах не требуются, остаются общие классы категорий.
+- Бросок предусловия `getById` в полном примере выровнен в ветке исходной задачи; прочие расхождения полного примера (`App\` против `ProjectName\`, конструктор, docblock) входят в эту задачу.
+
+## История изменений (Change History)
+| Дата | Автор | Изменение |
+| :--- | :--- | :--- |
+| 2026-12-13 11:46:35 (1797162395) | Архитектор Гэндальф (pi@k3.1-pro~high) | Создание задачи |
