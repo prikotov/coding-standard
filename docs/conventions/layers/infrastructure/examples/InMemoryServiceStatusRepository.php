@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Module\Health\Infrastructure\Repository\ServiceStatus;
 
 use App\Exception\NotFoundException;
+use App\Exception\ValidationException;
 use App\Module\Health\Domain\Entity\ServiceStatusModel;
 use App\Module\Health\Domain\Enum\ServiceCategoryEnum;
 use App\Module\Health\Domain\Enum\ServiceStatusEnum;
@@ -70,7 +71,7 @@ final class InMemoryServiceStatusRepository implements ServiceStatusRepositoryIn
             throw new NotFoundException(sprintf('Service status with UUID "%s" not found.', $uuid->toString()));
         }
 
-        throw new NotFoundException('Service status not found: no ID or UUID provided.');
+        throw new ValidationException('Either an ID or a UUID must be provided for ServiceStatus.');
     }
 
     #[Override]
