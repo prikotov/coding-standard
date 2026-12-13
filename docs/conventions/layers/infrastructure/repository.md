@@ -46,6 +46,7 @@ namespace ProjectName\Common\Module\Project\Infrastructure\Repository\Project;
 
 use ProjectName\Common\Exception\InfrastructureException;
 use ProjectName\Common\Exception\NotFoundException;
+use ProjectName\Common\Exception\ValidationException;
 use ProjectName\Common\Module\Project\Domain\Entity\ProjectModel;
 use ProjectName\Common\Module\Project\Domain\Repository\Project\ProjectCriteriaInterface;
 use ProjectName\Common\Module\Project\Domain\Repository\Project\ProjectRepositoryInterface;
@@ -54,7 +55,6 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\QueryException;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
-use InvalidArgumentException;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
@@ -81,7 +81,7 @@ final class ProjectRepository extends ServiceEntityRepository implements Project
     public function getById(?int $id = null, ?Uuid $uuid = null): ProjectModel
     {
         if ($id === null && $uuid === null) {
-            throw new InvalidArgumentException(
+            throw new ValidationException(
                 sprintf('Either an ID or a UUID must be provided for entity %s.', $this->getEntityName()),
             );
         }
@@ -166,6 +166,7 @@ declare(strict_types=1);
 namespace ProjectName\Common\Module\Health\Infrastructure\Repository\ServiceStatus;
 
 use ProjectName\Common\Exception\NotFoundException;
+use ProjectName\Common\Exception\ValidationException;
 use ProjectName\Common\Module\Health\Domain\Entity\ServiceStatusModel;
 use ProjectName\Common\Module\Health\Domain\Repository\ServiceStatus\Criteria\ServiceStatusFindCriteria;
 use ProjectName\Common\Module\Health\Domain\Repository\ServiceStatus\ServiceStatusCriteriaInterface;
@@ -203,7 +204,7 @@ final class InMemoryServiceStatusRepository implements ServiceStatusRepositoryIn
             throw new NotFoundException(sprintf('Service status with UUID "%s" not found.', $uuid->toString()));
         }
 
-        throw new NotFoundException('Service status not found: no ID or UUID provided.');
+        throw new ValidationException('Either an ID or a UUID must be provided for ServiceStatus.');
     }
 
     #[Override]
