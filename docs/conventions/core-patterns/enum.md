@@ -87,18 +87,17 @@ final class StatusBadge extends Badge
 {
     public function mount(ProjectStatusEnum $status): void
     {
-        $type = match ($status) {
-            ProjectStatusEnum::new => Badge::PRIMARY,
+        $this->type = match ($status) {
+            ProjectStatusEnum::new => Badge::WARNING,
             ProjectStatusEnum::closed => Badge::SECONDARY,
             ProjectStatusEnum::active => Badge::SUCCESS,
             ProjectStatusEnum::deleted => Badge::DANGER,
-            default => throw new InvalidArgumentException(sprintf(
-                'Unknown project status: "%s".',
-                $status->value,
-            )),
+            // Инвариант: каждый case enum обязан иметь маппинг; новый case без маппинга — дефект кода компонента.
+            // В Presentation допустим непосредственный \InvalidArgumentException (см. exception.md).
+            // В web необработанное исключение уходит в обработчик ошибок фреймворка (HTTP 500).
+            default => throw new InvalidArgumentException(sprintf('Unknown project status: "%s".', $status->value)),
         };
 
-        $this->type = $type;
         $this->text = $status->value;
     }
 }
