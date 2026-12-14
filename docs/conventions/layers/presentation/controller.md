@@ -98,7 +98,7 @@ final class CreateController extends AbstractController
             $model = $form->getData();
 
             $this->commandBus->execute(new CreateCommand(
-                ApplicationProviderEnum::from($model->getName()?->value ?? throw new \LogicException()),
+                ApplicationProviderEnum::from($model->getName()?->value ?? throw new \InvalidArgumentException()),
                 $model->isAutoCheckBalance(),
                 $currentUser->getUuid(),
             ));
@@ -165,7 +165,7 @@ $builder
 if ($formModel->uploadFile instanceof UploadedFile) {
     $projectDir = $this->getParameter('kernel.project_dir');
     if (!is_string($projectDir)) {
-        throw new \RuntimeException('Invalid project dir parameter');
+        throw new ConfigurationException('Invalid project dir parameter');
     }
     
     $uploadDir = $projectDir . '/var/uploads/';

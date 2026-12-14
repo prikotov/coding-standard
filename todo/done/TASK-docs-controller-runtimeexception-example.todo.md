@@ -3,7 +3,7 @@ type: docs
 created: 2026-12-14 13:44:08 (1797230648)
 due: 
 started: 
-completed: 
+completed: 2026-12-14 19:29:57 (1797251397)
 cancelled: 
 value: V1
 complexity: C1
@@ -13,14 +13,14 @@ cost_fact:
 depends_on: 
 epic: 
 author: Тимлид Алекс (pi)
-assignee: 
+assignee: Архитектор Гэндальф (pi@qwen4-max)
 consultants: []
 reviewer: 
 approver: 
 informed: []
-branch: 
-pr: 
-status: todo
+branch: task/docs-align-exception-examples
+pr: https://github.com/prikotov/coding-standard/pull/151
+status: done
 ---
 
 # TASK-docs-controller-runtimeexception-example: Убрать голый RuntimeException из примера контроллера
@@ -37,6 +37,11 @@ status: todo
 
 ### Ожидаемый результат (Expected Result)
 - Пример контроллера не противоречит конвенции исключений: голый `\RuntimeException` заменён на проектное исключение с интерфейсом (категория — по смыслу броска, решение архитектора при исполнении).
+
+### Факт исполнения (2026-12-14, решение архитектора Гэндальфа)
+- `:168` — `\RuntimeException` → `ConfigurationException` с интерфейсом `ConfigurationExceptionInterface`: `kernel.project_dir` — параметр конфигурации контейнера, ошибка выполнения → HTTP 500.
+- `:101` — `\LogicException` → непосредственный `\InvalidArgumentException` (голый, без интерфейса): дефект кода — внутренний инвариант Presentation (имя `null` после `isValid()`), вина клиента не предполагается; разрешение для Presentation-слоя из `exception.md` (решение владельца 2026-12-14). Пример в `enum.md` (StatusBadge) использовал тот же подход.
+- Обоснование и реконсиляция с буквальной формулировкой Must Have — отчёт исполнения, раздел 7; верификация ревью — разделы 24–26 отчёта ревью.
 
 ## 1. Концепция и Цель (Concept and Goal)
 
@@ -77,7 +82,7 @@ diff -rq docs/conventions /home/dp/MyProjects/task-orchestrator/docs/conventions
 
 ## 8. Источники (Sources)
 - Отчёт ревью `docs/agents/reports/code-reviewer-backend/2026-12-13_18-12_task-docs-align-exception-examples-review.md`, раздел 13 (репозиторий `prikotov/task-orchestrator`) — находка о `controller.md:168`.
-- [Конвенция «Исключения»](../docs/conventions/core-patterns/exception.md) — запрет базовых PHP-исключений вне `\InvalidArgumentException` в Presentation.
+- [Конвенция «Исключения»](../../docs/conventions/core-patterns/exception.md) — запрет базовых PHP-исключений вне `\InvalidArgumentException` в Presentation.
 
 ## 9. Комментарии (Comments)
 - Задача зарегистрирована тимлидом по находке верификационного ревью; правка конвенции — после решения архитектора о категории (исполняет архитектор).
