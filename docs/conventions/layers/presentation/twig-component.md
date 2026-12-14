@@ -85,6 +85,9 @@ final class StatusBadge extends Badge
             ProjectStatusEnum::closed => Badge::SECONDARY,
             ProjectStatusEnum::active => Badge::SUCCESS,
             ProjectStatusEnum::deleted => Badge::DANGER,
+            // Инвариант: каждый case enum обязан иметь маппинг; новый case без маппинга — дефект кода компонента.
+            // В Presentation допустим непосредственный \InvalidArgumentException (см. exception.md).
+            // В web необработанное исключение уходит в обработчик ошибок фреймворка (HTTP 500).
             default => throw new InvalidArgumentException(sprintf('Unknown project status: "%s".', $status->value)),
         };
 

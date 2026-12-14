@@ -3,7 +3,7 @@ type: docs
 created: 2026-12-13 12:15:47 (1797164147)
 due: 
 started: 
-completed: 
+completed: 2026-12-14 20:28:40 (1797254920)
 cancelled: 
 value: V1
 complexity: C1
@@ -13,14 +13,14 @@ cost_fact:
 depends_on: 
 epic: 
 author: Архитектор Гэндальф (pi@qwen4-max)
-assignee: 
+assignee: Архитектор Гэндальф (pi@qwen4-max)
 consultants: []
 reviewer: 
 approver: 
 informed: []
-branch: 
-pr: 
-status: backlog
+branch: task/docs-align-exception-examples
+pr: https://github.com/prikotov/coding-standard/pull/151
+status: done
 ---
 
 # TASK-docs-conventions-minor-alignment: Мелкое выравнивание конвенций: StatusBadge, полный пример репозитория, шаблон исключений
@@ -104,6 +104,10 @@ diff -rq docs/conventions /home/dp/MyProjects/task-orchestrator/docs/conventions
 - Задача техдолга (backlog) по решению архитектора: состав пунктов и канонические варианты определены в отчёте архитектора, исполнение — механическое; при исполнении допустима декомпозиция.
 - Исходная задача согласования примеров — `TASK-docs-align-exception-examples` (репозиторий `prikotov/task-orchestrator`, каталог `todo/`). Пункт про шаблон исключений связан с решением: именованные исключения в учебных примерах не требуются, остаются общие классы категорий.
 - Бросок предусловия `getById` в полном примере выровнен в ветке исходной задачи; прочие расхождения полного примера (`App\` против `ProjectName\`, конструктор, docblock) входят в эту задачу.
+
+### Факт исполнения (2026-12-14, архитектор Гэндальф, верификация Пуаро — разделы 27–30 отчёта ревью)
+- Исполнено в PR https://github.com/prikotov/coding-standard/pull/151: StatusBadge в `enum.md` выровнен под канон `twig-component.md`; полный пример репозитория в стиле `ProjectName\`, побайтно извлечён из сниппета; правила размещения исключений уточнены; добавлено пояснение про `DomainException` (категория, не слой — без упоминаний VO и без провенанса); комментарий над `default` добавлен в ОБА примера (включая `twig-component.md`; уточнение владельца: решения об исключении файла из PR не было, сальдо файла по ветке было нулевым — раздел 30 отчёта ревью).
+- Уточнение трактовки Won't Have: «не менять канонический вариант в twig-component.md» относится к код-варианту (цвета, присваивание, тип исключения) — они не изменены; предписанный Must Have комментарий над `default` в вариант не входит.
 
 ## История изменений (Change History)
 | Дата | Автор | Изменение |
