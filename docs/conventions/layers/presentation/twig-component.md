@@ -70,8 +70,8 @@ declare(strict_types=1);
 
 namespace ProjectName\Web\Component\Twig\Project;
 
-use ProjectName\Common\Exception\DomainException;
 use ProjectName\Common\Module\Project\Application\Enum\ProjectStatusEnum;
+use InvalidArgumentException;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use ProjectName\Web\Component\Twig\Phoenix\Badge;
 
@@ -85,7 +85,7 @@ final class StatusBadge extends Badge
             ProjectStatusEnum::closed => Badge::SECONDARY,
             ProjectStatusEnum::active => Badge::SUCCESS,
             ProjectStatusEnum::deleted => Badge::DANGER,
-            default => throw new DomainException(sprintf('Unknown project status: "%s".', $status->value)),
+            default => throw new InvalidArgumentException(sprintf('Unknown project status: "%s".', $status->value)),
         };
 
         $this->text = $status->value;
