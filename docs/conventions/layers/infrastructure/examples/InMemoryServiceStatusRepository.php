@@ -2,52 +2,25 @@
 
 declare(strict_types=1);
 
-namespace App\Module\Health\Infrastructure\Repository\ServiceStatus;
+namespace ProjectName\Common\Module\Health\Infrastructure\Repository\ServiceStatus;
 
-use App\Exception\NotFoundException;
-use App\Module\Health\Domain\Entity\ServiceStatusModel;
-use App\Module\Health\Domain\Enum\ServiceCategoryEnum;
-use App\Module\Health\Domain\Enum\ServiceStatusEnum;
-use App\Module\Health\Domain\Repository\ServiceStatus\Criteria\ServiceStatusFindCriteria;
-use App\Module\Health\Domain\Repository\ServiceStatus\ServiceStatusCriteriaInterface;
-use App\Module\Health\Domain\Repository\ServiceStatus\ServiceStatusRepositoryInterface;
-use App\Module\Health\Domain\ValueObject\ServiceNameVo;
+use ProjectName\Common\Exception\NotFoundException;
+use ProjectName\Common\Exception\ValidationException;
+use ProjectName\Common\Module\Health\Domain\Entity\ServiceStatusModel;
+use ProjectName\Common\Module\Health\Domain\Repository\ServiceStatus\Criteria\ServiceStatusFindCriteria;
+use ProjectName\Common\Module\Health\Domain\Repository\ServiceStatus\ServiceStatusCriteriaInterface;
+use ProjectName\Common\Module\Health\Domain\Repository\ServiceStatus\ServiceStatusRepositoryInterface;
 use Override;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * In-memory реализация репозитория статусов сервисов.
- * Используется для хранения результатов health checks в памяти.
- *
- * @see repository.md — правила реализации репозиториев
+ * Используется для тестов и сценариев без требования персистентности.
  */
 final class InMemoryServiceStatusRepository implements ServiceStatusRepositoryInterface
 {
     /** @var array<string, ServiceStatusModel> */
     private array $storage = [];
-
-    public function __construct()
-    {
-        $this->initializeDefaultServices();
-    }
-
-    private function initializeDefaultServices(): void
-    {
-        $this->addService('database', ServiceCategoryEnum::infrastructure);
-        $this->addService('rabbitmq', ServiceCategoryEnum::infrastructure);
-        $this->addService('minio', ServiceCategoryEnum::infrastructure);
-    }
-
-    private function addService(string $name, ServiceCategoryEnum $category): void
-    {
-        $nameVo = new ServiceNameVo($name);
-        $model = ServiceStatusModel::create(
-            name: $nameVo,
-            category: $category,
-            status: ServiceStatusEnum::operational,
-        );
-        $this->storage[$name] = $model;
-    }
 
     #[Override]
     public function getById(?int $id = null, ?Uuid $uuid = null): ServiceStatusModel
@@ -70,7 +43,7 @@ final class InMemoryServiceStatusRepository implements ServiceStatusRepositoryIn
             throw new NotFoundException(sprintf('Service status with UUID "%s" not found.', $uuid->toString()));
         }
 
-        throw new NotFoundException('Service status not found: no ID or UUID provided.');
+        throw new ValidationException('Either an ID or a UUID must be provided for ServiceStatus.');
     }
 
     #[Override]

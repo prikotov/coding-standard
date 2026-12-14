@@ -60,29 +60,33 @@ description: Правила создания калькуляторов для �
 
 ```php
 <?php
-namespace ProjectName\Common\Module\Rag\Domain\Calculator\Vector;
 
 declare(strict_types=1);
 
-use InvalidArgumentException;
+namespace ProjectName\Common\Module\Rag\Domain\Calculator\Vector;
+
+use ProjectName\Common\Exception\DomainException;
+use ProjectName\Common\Exception\DomainExceptionInterface;
 
 /**
  * @link https://en.wikipedia.org/wiki/Cosine_similarity
  */
-final class CosineSimilarityCalculator
+final readonly class CosineSimilarityCalculator
 {
     /**
      * @param list<float> $vectorA
      * @param list<float> $vectorB
      * @return float
+     *
+     * @throws DomainExceptionInterface
      */
     public function calculate(array $vectorA, array $vectorB): float
     {
         if (count($vectorA) !== count($vectorB)) {
-            throw new InvalidArgumentException("Vector dimensions must match.");
+            throw new DomainException("Vector dimensions must match.");
         }
-        if ($n === 0) {
-            throw new InvalidArgumentException('Vectors must not be empty.');
+        if ($vectorA === []) {
+            throw new DomainException('Vectors must not be empty.');
         }
 
         $dotProduct = 0.0;

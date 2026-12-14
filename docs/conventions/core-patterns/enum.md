@@ -87,18 +87,17 @@ final class StatusBadge extends Badge
 {
     public function mount(ProjectStatusEnum $status): void
     {
-        $type = match ($status) {
-            ProjectStatusEnum::new => Badge::PRIMARY,
+        $this->type = match ($status) {
+            ProjectStatusEnum::new => Badge::WARNING,
             ProjectStatusEnum::closed => Badge::SECONDARY,
             ProjectStatusEnum::active => Badge::SUCCESS,
             ProjectStatusEnum::deleted => Badge::DANGER,
-            default => throw new InvalidArgumentException(sprintf(
-                'Unknown project status: "%s".',
-                $status->value,
-            )),
+            // Инвариант: каждый case enum обязан иметь маппинг; новый case без маппинга — дефект кода компонента.
+            // В Presentation допустим непосредственный \InvalidArgumentException (см. exception.md).
+            // В web необработанное исключение уходит в обработчик ошибок фреймворка (HTTP 500).
+            default => throw new InvalidArgumentException(sprintf('Unknown project status: "%s".', $status->value)),
         };
 
-        $this->type = $type;
         $this->text = $status->value;
     }
 }
@@ -107,12 +106,17 @@ final class StatusBadge extends Badge
 Пример обработки исключения `\ValueError`:
 
 ```php
+<?php
+
+declare(strict_types=1);
+
 use ProjectName\Common\Exception\ValidationException;
+use ProjectName\Common\Module\Project\Application\Enum\ProjectStatusEnum;
 
 try {
     $enum = ProjectStatusEnum::from($input);
-} catch (\ValueError) {
-    throw new ValidationException('Unknown value.');
+} catch (\ValueError $e) {
+    throw new ValidationException(sprintf('Unknown project status value: %s.', $input), previous: $e);
 }
 ```
 
@@ -123,4 +127,3 @@ try {
 - [ ] Enum не содержит бизнес-логики, выходящей за рамки значений.
 - [ ] Тип `enum` (int/string/без типа) выбран обоснованно.
 - [ ] При необходимости реализован `from()` с валидацией.
-```
