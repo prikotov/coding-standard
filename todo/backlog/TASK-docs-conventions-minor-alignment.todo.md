@@ -58,6 +58,8 @@ status: backlog
 - [ ] Пример `StatusBadge` в `enum.md` выровнен под канонический вариант `twig-component.md`.
 - [ ] Полный пример `InMemoryServiceStatusRepository.php` приведён к стилю `ProjectName\` и синхронизирован со сниппетом.
 - [ ] `exception.md` уточняет, что общие классы и интерфейсы категорий лежат непосредственно в `Common\Exception`, шаблон `{Category}\…` — для именованных исключений; формулировка «новое исключение создавайте, только когда готовые не подходят» перенесена туда же.
+- [ ] В `exception.md` добавлено пояснение: `DomainException` — имя категории ошибки (нарушение бизнес-инварианта / неожиданный бизнес-кейс), а не указание на Domain-слой; общий класс `ProjectName\Common\Exception\DomainException` доступен во всех слоях, включая Presentation, и его бросок из Presentation не создаёт зависимости от Domain-слоя модуля (решение архитектора, отчёт `docs/agents/reports/system-architect/2026-12-14_10-58_statusbadge-example-owner-critique-decision.md`, репозиторий `prikotov/task-orchestrator`).
+- [ ] В примерах `StatusBadge` (`enum.md`, `twig-component.md`) — короткий комментарий над `default`-веткой: инвариант «каждый case enum обязан иметь маппинг», новый case без маппинга — дефект кода (5xx), не ошибка клиента; поэтому общая `DomainException`, а `\InvalidArgumentException` допустим только на границе CLI.
 ### ⚫ Won't Have (Не будем делать)
 - Не менять канонический вариант в `twig-component.md` — он является источником истины (профильная конвенция).
 - Не менять категории исключений и тексты сообщений в примерах.
@@ -74,6 +76,7 @@ status: backlog
 - [ ] Примеры `StatusBadge` в `enum.md` и `twig-component.md` идентичны по цветам и способу присваивания.
 - [ ] Полный пример репозитория в стиле `ProjectName\` и согласован со сниппетом.
 - [ ] `exception.md` описывает плоские классы категорий и содержит перенесённую формулировку про новые исключения.
+- [ ] `exception.md` содержит пояснение про `DomainException` как имя категории; примеры `StatusBadge` содержат комментарий над `default`-веткой; категории исключений в примерах не меняются.
 - [ ] `composer check` зелёный; зеркала синхронизированы побайтно (`diff -rq` по `docs/conventions/`).
 
 ## 6. Самопроверка (Verification)
@@ -105,3 +108,4 @@ diff -rq docs/conventions /home/dp/MyProjects/task-orchestrator/docs/conventions
 | Дата | Автор | Изменение |
 | :--- | :--- | :--- |
 | 2026-12-13 12:15:47 (1797164147) | Архитектор Гэндальф (pi@qwen4-max) | Создание задачи |
+| 2026-12-14 11:00:46 (1797220846) | Тимлид Алекс (pi) | Добавлен 4-й пункт по критике владельца примера StatusBadge: пояснение «DomainException — категория, а не Domain-слой» в exception.md + комментарии над default-ветками примеров; решение архитектора — отчёт 2026-12-14_10-58_statusbadge-example-owner-critique-decision.md (task-orchestrator) |
