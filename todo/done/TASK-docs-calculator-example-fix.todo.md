@@ -3,7 +3,7 @@ type: docs
 created: 2026-12-13 12:15:47 (1797164147)
 due: 
 started: 
-completed: 
+completed: 2026-12-14 19:29:57 (1797251397)
 cancelled: 
 value: V2
 complexity: C1
@@ -13,14 +13,14 @@ cost_fact:
 depends_on: 
 epic: 
 author: Архитектор Гэндальф (pi@qwen4-max)
-assignee: 
+assignee: Архитектор Гэндальф (pi@qwen4-max)
 consultants: []
 reviewer: 
 approver: 
 informed: []
-branch: 
-pr: 
-status: todo
+branch: task/docs-align-exception-examples
+pr: https://github.com/prikotov/coding-standard/pull/151
+status: done
 ---
 
 # TASK-docs-calculator-example-fix: Исправить пример калькулятора: пустые векторы и readonly
@@ -85,7 +85,7 @@ diff -rq docs/conventions /home/dp/MyProjects/task-orchestrator/docs/conventions
 
 ## 8. Источники (Sources)
 - Отчёт архитектора `docs/agents/reports/system-architect/2026-12-13_18-38_task-docs-align-exception-examples-decisions.md` (репозиторий `prikotov/task-orchestrator`), раздел Q4 (F3) и находка Q8b.
-- [Конвенция «Калькулятор»](../docs/conventions/layers/domain/calculator.md)
+- [Конвенция «Калькулятор»](../../docs/conventions/layers/domain/calculator.md)
 
 ## 9. Комментарии (Comments)
 - Задача техдолга по решению архитектора: содержательное решение (семантика проверки пустоты, `readonly`) принято в отчёте архитектора, исполнение — механическое, без новых смысловых решений.

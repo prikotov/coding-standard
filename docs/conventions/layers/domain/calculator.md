@@ -71,7 +71,7 @@ use ProjectName\Common\Exception\DomainExceptionInterface;
 /**
  * @link https://en.wikipedia.org/wiki/Cosine_similarity
  */
-final class CosineSimilarityCalculator
+final readonly class CosineSimilarityCalculator
 {
     /**
      * @param list<float> $vectorA
@@ -85,7 +85,7 @@ final class CosineSimilarityCalculator
         if (count($vectorA) !== count($vectorB)) {
             throw new DomainException("Vector dimensions must match.");
         }
-        if ($n === 0) {
+        if ($vectorA === []) {
             throw new DomainException('Vectors must not be empty.');
         }
 
