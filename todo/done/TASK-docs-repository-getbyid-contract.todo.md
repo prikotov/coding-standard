@@ -3,7 +3,7 @@ type: docs
 created: 2026-12-13 12:15:46 (1797164146)
 due: 
 started: 
-completed: 
+completed: 2026-12-14 20:02:28 (1797253348)
 cancelled: 
 value: V2
 complexity: C1
@@ -13,14 +13,14 @@ cost_fact:
 depends_on: 
 epic: 
 author: Архитектор Гэндальф (pi@qwen4-max)
-assignee: 
+assignee: Архитектор Гэндальф (pi@qwen4-max)
 consultants: []
 reviewer: 
 approver: 
 informed: []
-branch: 
-pr: 
-status: todo
+branch: task/docs-align-exception-examples
+pr: https://github.com/prikotov/coding-standard/pull/151
+status: done
 ---
 
 # TASK-docs-repository-getbyid-contract: Согласовать контракт и правила getById с ValidationException
@@ -38,6 +38,11 @@ status: todo
 
 ### Ожидаемый результат (Expected Result)
 - Контракт и правила согласованы с примерами: разработчик видит в документации, какое исключение ждать для «неполного входа» и какое — для «сущность не найдена», и перехватывает правильный интерфейс.
+
+### Факт исполнения (2026-12-14, решение архитектора Гэндальфа)
+- Контракт getById в domain/repository.md: сущность отсутствует → NotFoundExceptionInterface; не передан ни id, ни uuid → ValidationExceptionInterface; в примере интерфейса добавлен @throws и use-импорт.
+- infrastructure/repository.md: добавлено правило 5 — валидация предусловия входа (ValidationExceptionInterface) отделена от маппинга ORM/SDK (NotFoundExceptionInterface/InfrastructureExceptionInterface).
+- Уточнение адреса пункта 3 плана: недостижимый финальный бросок удалён в Doctrine-сниппете внутри infrastructure/repository.md (утверждённый Sketch целил именно сниппет: «после стража „оба null“ и двух возвращающих веток»); в полном примере InMemoryServiceStatusRepository.php финальный бросок достижим (это обработка «оба null») и сохранён — подтверждено запуском примера при верификации (раздел 27 отчёта ревью).
 
 ## 1. Концепция и Цель (Concept and Goal)
 
@@ -91,9 +96,9 @@ grep -n "ValidationExceptionInterface" docs/conventions/layers/domain/repository
 
 ## 8. Источники (Sources)
 - Отчёт архитектора `docs/agents/reports/system-architect/2026-12-13_18-38_task-docs-align-exception-examples-decisions.md` (репозиторий `prikotov/task-orchestrator`), раздел Q6 (F5).
-- [Контракты репозитория (Domain)](../docs/conventions/layers/domain/repository.md)
-- [Правила репозитория (Infrastructure)](../docs/conventions/layers/infrastructure/repository.md)
-- [Конвенция «Исключения»](../docs/conventions/core-patterns/exception.md)
+- [Контракты репозитория (Domain)](../../docs/conventions/layers/domain/repository.md)
+- [Правила репозитория (Infrastructure)](../../docs/conventions/layers/infrastructure/repository.md)
+- [Конвенция «Исключения»](../../docs/conventions/core-patterns/exception.md)
 
 ## 9. Комментарии (Comments)
 - Задача техдолга по решению архитектора: содержательные решения (формулировки контракта, правило 5, удаление мёртвого броска) приняты в отчёте архитектора, исполнение — механическое.

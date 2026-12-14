@@ -19,6 +19,7 @@ description: Правила реализации репозиториев
 2. Репозиторий не содержит условных запросов напрямую; все фильтры строятся через [CriteriaMapper](criteria-mapper.md).
 3. Репозиторий оперирует только доменными сущностями и критериями; никаких зависимостей из Application/Presentation.
 4. Исключения Doctrine маппятся в [`NotFoundException`](../../core-patterns/exception.md) или [`InfrastructureException`](../../core-patterns/exception.md).
+5. Предусловие входа валидируется до запроса: если не передан ни `$id`, ни `$uuid`, бросается `ValidationException` (см. [Исключения](../../core-patterns/exception.md)).
 
 ## Зависимости
 
@@ -105,8 +106,6 @@ final class ProjectRepository extends ServiceEntityRepository implements Project
                     $uuid,
                 ));
         }
-
-        throw new NotFoundException(sprintf('%s not found', $this->getEntityName()));
     }
 
     public function getOneByCriteria(ProjectCriteriaInterface $criteria): ?ProjectModel
