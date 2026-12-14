@@ -3,7 +3,7 @@ type: docs
 created: 2026-12-13 12:15:47 (1797164147)
 due: 
 started: 
-completed: 
+completed: 2026-12-14 19:29:57 (1797251397)
 cancelled: 
 value: V1
 complexity: C1
@@ -13,14 +13,14 @@ cost_fact:
 depends_on: 
 epic: 
 author: Архитектор Гэндальф (pi@qwen4-max)
-assignee: 
+assignee: Архитектор Гэндальф (pi@qwen4-max)
 consultants: []
 reviewer: 
 approver: 
 informed: []
-branch: 
-pr: 
-status: todo
+branch: task/docs-align-exception-examples
+pr: https://github.com/prikotov/coding-standard/pull/151
+status: done
 ---
 
 # TASK-docs-enum-valueerror-example: Привести пример обработки ValueError в enum.md к правилам исключений
@@ -88,8 +88,8 @@ diff -rq docs/conventions /home/dp/MyProjects/task-orchestrator/docs/conventions
 
 ## 8. Источники (Sources)
 - Отчёт архитектора `docs/agents/reports/system-architect/2026-12-13_18-38_task-docs-align-exception-examples-decisions.md` (репозиторий `prikotov/task-orchestrator`), находка Q8a.
-- [Конвенция «Enum»](../docs/conventions/core-patterns/enum.md)
-- [Конвенция «Исключения»](../docs/conventions/core-patterns/exception.md)
+- [Конвенция «Enum»](../../docs/conventions/core-patterns/enum.md)
+- [Конвенция «Исключения»](../../docs/conventions/core-patterns/exception.md)
 
 ## 9. Комментарии (Comments)
 - Задача техдолга по решению архитектора: содержательное решение (`catch (\ValueError $e)`, сообщение `sprintf('Unknown project status value: %s.', $input)`, `previous: $e`, формат блока) принято в отчёте архитектора, исполнение — механическое.

@@ -107,12 +107,17 @@ final class StatusBadge extends Badge
 Пример обработки исключения `\ValueError`:
 
 ```php
+<?php
+
+declare(strict_types=1);
+
 use ProjectName\Common\Exception\ValidationException;
+use ProjectName\Common\Module\Project\Application\Enum\ProjectStatusEnum;
 
 try {
     $enum = ProjectStatusEnum::from($input);
-} catch (\ValueError) {
-    throw new ValidationException('Unknown value.');
+} catch (\ValueError $e) {
+    throw new ValidationException(sprintf('Unknown project status value: %s.', $input), previous: $e);
 }
 ```
 
