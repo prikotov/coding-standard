@@ -2,6 +2,12 @@
 
 История релизов до v0.35.0 — в [GitHub Releases](https://github.com/prikotov/coding-standard/releases).
 
+## v0.36.2 — 2026-12-22
+
+[Сравнение v0.36.1...v0.36.2](https://github.com/prikotov/coding-standard/compare/v0.36.1...v0.36.2)
+
+Конвенции «Исключение» и смежные документы: примеры согласованы с правилом «выбрасываем реализацию, ловим интерфейс»; непосредственный `\InvalidArgumentException` разрешён во всём Presentation-слое (перехват по-прежнему только CLI-командой); исправлены примеры enum, calculator, repository, controller, twig-component и console-command. Изменена только документация, sniff-проверки не затронуты.
+
 ## v0.36.1 — 2026-12-12
 
 [Сравнение v0.36.0...v0.36.1](https://github.com/prikotov/coding-standard/compare/v0.36.0...v0.36.1)
